@@ -1,5 +1,5 @@
 name: Kleinanzeigen Bot
-version: "1.0.0"
+version: "1.0.1"
 slug: kleinanzeigen_bot
 description: Stellt neue Anzeigen auf kleinanzeigen.de ein, gesteuert aus dem Claude-Chat.
 url: https://github.com/sapkra/ha-kleinanzeigen
@@ -25,6 +25,7 @@ options:
   phone: ""
   description_suffix: "Privatverkauf, keine Garantie oder Rücknahme."
   api_token: ""
+  min_free_memory_mb: 400
 schema:
   kleinanzeigen_email: email
   kleinanzeigen_password: password
@@ -33,3 +34,4 @@ schema:
   phone: str?
   description_suffix: str?
   api_token: password
+  min_free_memory_mb: int(0,4000)

@@ -49,6 +49,19 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 PROMPT_RE = re.compile(r"Press a key|Press ENTER|press Enter", re.IGNORECASE)
+# Roughly halves Chromium's memory (measured ~620 MB -> ~330 MB with one ad page open),
+# so the add-on also fits next to Home Assistant on a Raspberry Pi with 2 GB RAM.
+LOW_MEMORY_ARGS = [
+    "--renderer-process-limit=1",
+    "--disable-site-isolation-trials",
+    "--in-process-gpu",
+    "--disable-features=site-per-process,Translate,OptimizationHints,MediaRouter,BackForwardCache,"
+    "AudioServiceOutOfProcess",
+    "--disable-background-networking",
+    "--disable-component-update",
+    "--js-flags=--max-old-space-size=192",
+    "--disk-cache-size=33554432",
+]
 MANAGED_FIELDS = ("id", "created_on", "updated_on", "content_hash", "images_hash", "repost_count",
                   "price_reduction_count", "online_state", "expires_on", "contact")
 
@@ -58,6 +71,18 @@ LOG = logging.getLogger("kleinanzeigen")
 
 def load_options():
     return json.loads((DATA / "options.json").read_text(encoding="utf-8"))
+
+
+def mem_available_mb():
+    """MemAvailable of the host (containers see the host's /proc/meminfo)."""
+    try:
+        with open("/proc/meminfo", encoding="ascii") as f:
+            for line in f:
+                if line.startswith("MemAvailable:"):
+                    return int(line.split()[1]) // 1024
+    except OSError:
+        pass
+    return None
 
 
 def slugify(text):
@@ -117,7 +142,7 @@ class Jobs:
                 "password": "${KLEINANZEIGEN_BOT_PASSWORD}",
             },
             "browser": {
-                "arguments": ["--no-sandbox", "--disable-dev-shm-usage"],
+                "arguments": ["--no-sandbox", "--disable-dev-shm-usage", *LOW_MEMORY_ARGS],
                 # keep cookies between runs, so the bot does not log in (and risk a captcha) every time
                 "use_private_window": False,
                 "user_data_dir": str(PROFILE_DIR),
@@ -214,6 +239,17 @@ class Jobs:
         env = {**os.environ, "DISPLAY": ":99",
                "KLEINANZEIGEN_BOT_USERNAME": self.options.get("kleinanzeigen_email", ""),
                "KLEINANZEIGEN_BOT_PASSWORD": self.options.get("kleinanzeigen_password", "")}
+        # Starting Chromium with too little free memory pushes the host into swap and can freeze
+        # Home Assistant. Refuse instead.
+        min_free = int(self.options.get("min_free_memory_mb") or 0)
+        available = mem_available_mb()
+        if min_free and available is not None and available < min_free:
+            job.update(status="failed", exit_code=None,
+                       message=f"Zu wenig freier Arbeitsspeicher auf dem Home-Assistant-Rechner "
+                               f"({available} MB frei, mindestens {min_free} MB nötig). "
+                               "Andere Add-ons stoppen oder später erneut versuchen.")
+            LOG.warning("job %s: abgelehnt, nur %s MB frei", job["id"], available)
+            return
         job.update(status="running", message="Bot läuft", started=time.time())
         self.save(job)
         LOG.info("job %s: %s '%s'", job["id"], " ".join(command), job["title"])
@@ -379,7 +415,7 @@ def build_api(jobs, token):
 
     @routes.get("/health")
     async def health(_):
-        return dump({"ok": True, "queue": jobs.queue.qsize()})
+        return dump({"ok": True, "queue": jobs.queue.qsize(), "mem_available_mb": mem_available_mb()})
 
     @routes.get("/search")
     async def do_search(request):

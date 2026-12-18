@@ -14,6 +14,7 @@ in einem echten Chromium.
 | Name, Postleitzahl, Telefon | Kontaktangaben jeder Anzeige. Telefon leer lassen, wenn sie nicht erscheinen soll. |
 | Text unter jeder Beschreibung | Wird an jede Beschreibung angehängt, z. B. der Privatverkaufs-Hinweis. |
 | API-Token | Schützt die API. Derselbe Wert steht in der `config.json` des Skills. |
+| Mindestens freier Arbeitsspeicher | Ist beim Start einer Anzeige weniger frei (Standard 400 MB), bricht der Job ab, statt Home Assistant auszubremsen. 0 = aus. |
 
 ## Seitenleiste „Kleinanzeigen“
 
@@ -26,6 +27,12 @@ Erreichbar nur über Home Assistant (auch per Home-Assistant-App am Handy).
 `GET /health`, `GET /search?q=…`, `POST /ads`, `GET /jobs`, `GET /jobs/<id>`,
 `POST /jobs/<id>/continue`, `POST /jobs/<id>/cancel`.
 Von außen am besten über das Cloudflared-Add-on erreichbar machen, Ziel `http://<Hostname dieses Add-ons>:8099`.
+
+## Arbeitsspeicher
+
+Im Leerlauf ca. 50 MB. Während eine Anzeige eingestellt wird, läuft Chromium und braucht ca. 330 MB
+zusätzlich, für 1 bis 2 Minuten. Auf einem Raspberry Pi mit 2 GB RAM geht das, wenn nicht schon alles
+belegt ist.
 
 ## Daten
 

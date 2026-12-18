@@ -20,5 +20,8 @@ configuration:
   api_token:
     name: API-Token
     description: Mindestens 24 Zeichen. Derselbe Wert steht in der config.json des Claude-Skills.
+  min_free_memory_mb:
+    name: Mindestens freier Arbeitsspeicher (MB)
+    description: Ist beim Start einer Anzeige weniger frei, bricht der Job ab, statt Home Assistant auszubremsen. 0 schaltet die Prüfung aus.
 network:
   8099/tcp: API für den Claude-Skill (nur nötig ohne Cloudflare-Tunnel-Add-on)
