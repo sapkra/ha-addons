@@ -1,0 +1,35 @@
+name: Kleinanzeigen Bot
+version: "1.0.0"
+slug: kleinanzeigen_bot
+description: Stellt neue Anzeigen auf kleinanzeigen.de ein, gesteuert aus dem Claude-Chat.
+url: https://github.com/sapkra/ha-kleinanzeigen
+arch:
+  - aarch64
+  - amd64
+init: false
+startup: application
+boot: auto
+ingress: true
+ingress_port: 8098
+panel_icon: mdi:tag-plus
+panel_title: Kleinanzeigen
+ports:
+  8099/tcp: null
+ports_description:
+  8099/tcp: API für den Claude-Skill (nur nötig ohne Cloudflare-Tunnel-Add-on)
+options:
+  kleinanzeigen_email: ""
+  kleinanzeigen_password: ""
+  contact_name: ""
+  zipcode: ""
+  phone: ""
+  description_suffix: "Privatverkauf, keine Garantie oder Rücknahme."
+  api_token: ""
+schema:
+  kleinanzeigen_email: email
+  kleinanzeigen_password: password
+  contact_name: str
+  zipcode: match(^\d{5}$)
+  phone: str?
+  description_suffix: str?
+  api_token: password

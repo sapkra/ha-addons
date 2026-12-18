@@ -1,0 +1,24 @@
+configuration:
+  kleinanzeigen_email:
+    name: Kleinanzeigen E-Mail
+    description: Login-E-Mail deines Kleinanzeigen-Kontos.
+  kleinanzeigen_password:
+    name: Kleinanzeigen Passwort
+    description: Wird dem Bot nur als Umgebungsvariable übergeben und nie in eine Datei geschrieben.
+  contact_name:
+    name: Name in der Anzeige
+    description: Wird als Anbietername in jeder Anzeige gezeigt.
+  zipcode:
+    name: Postleitzahl
+    description: Standort der Anzeigen (5 Ziffern).
+  phone:
+    name: Telefonnummer
+    description: Optional. Leer lassen, wenn sie nicht in den Anzeigen stehen soll.
+  description_suffix:
+    name: Text unter jeder Beschreibung
+    description: Optional. Wird an jede Beschreibung angehängt.
+  api_token:
+    name: API-Token
+    description: Mindestens 24 Zeichen. Derselbe Wert steht in der config.json des Claude-Skills.
+network:
+  8099/tcp: API für den Claude-Skill (nur nötig ohne Cloudflare-Tunnel-Add-on)
