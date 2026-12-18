@@ -1,6 +1,8 @@
 name: Kleinanzeigen Bot
 version: "1.0.1"
 slug: kleinanzeigen_bot
+# Prebuilt by .github/workflows/build.yaml, Home Assistant only pulls it.
+image: ghcr.io/sapkra/{arch}-addon-kleinanzeigen-bot
 description: Stellt neue Anzeigen auf kleinanzeigen.de ein, gesteuert aus dem Claude-Chat.
 url: https://github.com/sapkra/ha-kleinanzeigen
 arch:
